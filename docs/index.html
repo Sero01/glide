@@ -3,1087 +3,679 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glide — Realtime Voice-Driven Computer Use for Windows</title>
-  <meta name="description" content="Glide is a single-binary Rust computer-use harness for Windows: DXGI Desktop Duplication, Silero VAD, Gemini 4 Live WebSockets, guarded UIA snapping, and a capture-excluded Direct2D HUD." />
+  <title>Glide — Voice Control for Windows</title>
+  <meta name="description" content="Speak. Watch it click. Real-time voice control for Windows." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07090e;
-      --bg-elev: #0d1119;
-      --bg-card: #101621;
-      --bg-card-hover: #151d2b;
-      --border: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --ink: #f3f6fb;
-      --ink-dim: #9aa6ba;
-      --ink-mute: #647187;
-      --cyan: #38bdf8;
-      --cyan-soft: rgba(56, 189, 248, 0.14);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.15);
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.14);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-      --radius: 14px;
-      --radius-sm: 9px;
-      --maxw: 1160px;
+      --white: #ffffff;
+      --surface: #f7f7f7;
+      --surface-2: #f0f0f0;
+      --ink: #0a0a0a;
+      --ink-2: #4a4a4a;
+      --ink-3: #767676;
+      --line: #e6e6e6;
+      --line-dark: #d0d0d0;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+      --maxw: 1080px;
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background:
-        radial-gradient(900px 480px at 78% -6%, rgba(56, 189, 248, 0.11), transparent 62%),
-        radial-gradient(640px 420px at 14% 12%, rgba(52, 211, 153, 0.065), transparent 60%),
-        var(--bg);
+      background: var(--white);
       color: var(--ink);
       font-family: var(--font-sans);
-      line-height: 1.55;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
-
     a { color: inherit; text-decoration: none; }
-    code, pre { font-family: var(--font-mono); }
 
     .container {
       width: 100%;
       max-width: var(--maxw);
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 0 28px;
     }
 
-    /* Navigation */
+    /* Top Nav */
     .nav {
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(7, 9, 14, 0.76);
-      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
-      gap: 20px;
+      height: 68px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.03em;
     }
-    .brand-mark {
+    .brand-icon {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.18));
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 7px;
+      background: var(--ink);
+      color: var(--white);
       display: grid;
       place-items: center;
     }
-    .brand-mark svg { width: 16px; height: 16px; }
-    .nav-links {
+    .nav-right {
       display: flex;
       align-items: center;
       gap: 28px;
       font-size: 14px;
-      color: var(--ink-dim);
+      font-weight: 500;
+      color: var(--ink-2);
     }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
+    .nav-right a:hover { color: var(--ink); }
+    .nav-dl {
+      padding: 8px 16px;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .nav-cta:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-      font-family: var(--font-sans);
-    }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary {
       background: var(--ink);
-      color: #07090e;
+      color: var(--white) !important;
+      font-size: 13.5px;
       font-weight: 600;
+      transition: opacity 0.15s ease;
     }
-    .btn-primary:hover { background: #ffffff; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.045);
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12.5px;
-      border-radius: 8px;
-    }
+    .nav-dl:hover { opacity: 0.84; }
 
     /* Hero */
     .hero {
-      padding: 68px 0 44px;
+      padding: 88px 0 72px;
+      text-align: center;
     }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      gap: 44px;
-      align-items: center;
+    .hero h1 {
+      font-size: clamp(44px, 6.4vw, 76px);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      margin: 0 auto 20px;
+      max-width: 780px;
     }
-    .eyebrow {
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 20px);
+      color: var(--ink-2);
+      margin: 0 auto 38px;
+      max-width: 520px;
+      font-weight: 400;
+    }
+
+    /* VS Code-style Big Download + GitHub Buttons */
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .big-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 11px;
-      border-radius: 999px;
+      gap: 14px;
+      padding: 16px 28px;
+      border-radius: 12px;
+      min-width: 256px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .big-btn:hover { transform: translateY(-1px); }
+    .big-btn:active { transform: translateY(0); }
+    .big-btn-dark {
+      background: var(--ink);
+      color: var(--white);
+      border: 1.5px solid var(--ink);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+    .big-btn-dark:hover {
+      background: #1f1f1f;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+    }
+    .big-btn-light {
+      background: var(--white);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+    .big-btn-light:hover {
+      background: var(--surface);
+    }
+    .big-btn-text strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+    .big-btn-text span {
+      display: block;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.09);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-      margin-bottom: 20px;
+      opacity: 0.72;
+      margin-top: 3px;
     }
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-    }
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(38px, 5vw, 56px);
-      line-height: 1.04;
-      letter-spacing: -0.035em;
-      margin: 0 0 18px;
-      font-weight: 700;
-    }
-    .hero-lead {
-      font-size: 16.5px;
-      color: var(--ink-dim);
-      margin: 0 0 28px;
-      max-width: 500px;
-    }
-    .hero-lead strong { color: var(--ink); font-weight: 500; }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .hero-footnotes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
+    .cta-meta {
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--ink-mute);
+      color: var(--ink-3);
+      margin-bottom: 56px;
     }
-    .hero-footnotes span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .cta-meta a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
+    .cta-meta a:hover { color: var(--ink); }
 
-    /* Interactive Desktop Simulator */
-    .sim-shell {
-      background: var(--bg-elev);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    /* Visual Live Desktop Showcase (Show, Don't Tell) */
+    .showcase-frame {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px 28px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: left;
     }
-    .sim-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.02);
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .sim-title-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-dim);
-    }
-    .sim-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .sim-stage {
+    .stage {
       position: relative;
-      padding: 58px 22px 24px;
-      min-height: 360px;
-      background:
-        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px),
-        #080c14;
-      background-size: 28px 28px;
+      background: var(--white);
+      border: 1px solid var(--line-dark);
+      border-radius: 14px;
+      padding: 66px 28px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.06);
       overflow: hidden;
     }
 
-    /* Replica Direct2D Capture-Excluded HUD Pill */
-    .hud-pill {
+    /* Monochrome Floating Glide Pill */
+    .glide-hud {
       position: absolute;
-      top: 14px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 6px 14px;
+      gap: 10px;
+      padding: 7px 16px;
       border-radius: 999px;
-      background: rgba(11, 16, 26, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      background: var(--ink);
+      color: var(--white);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+    }
+    .hud-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 12px;
+    }
+    .hud-wave i {
+      display: block;
+      width: 2px;
+      height: 4px;
+      background: var(--white);
+      border-radius: 1px;
+      opacity: 0.45;
+    }
+    .hud-wave.active i {
+      opacity: 1;
+      animation: barBounce 0.55s ease-in-out infinite alternate;
+    }
+    .hud-wave.active i:nth-child(2) { animation-delay: 0.12s; }
+    .hud-wave.active i:nth-child(3) { animation-delay: 0.24s; }
+    .hud-wave.active i:nth-child(4) { animation-delay: 0.1s; }
+    @keyframes barBounce {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+    .hud-clock {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--ink);
-      white-space: nowrap;
-      transition: border-color 0.2s ease;
-    }
-    .hud-pill[data-phase="listening"] { border-color: rgba(56, 189, 248, 0.65); }
-    .hud-pill[data-phase="thinking"] { border-color: rgba(168, 85, 247, 0.6); }
-    .hud-pill[data-phase="acting"] { border-color: rgba(52, 211, 153, 0.7); }
-    .hud-pill[data-phase="risk"] { border-color: rgba(251, 191, 36, 0.85); }
-    .hud-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--cyan);
-      transition: background 0.2s ease;
-    }
-    .hud-pill[data-phase="acting"] .hud-dot { background: var(--emerald); }
-    .hud-pill[data-phase="risk"] .hud-dot { background: var(--amber); }
-    .hud-tag {
-      font-size: 10px;
-      color: var(--ink-mute);
-      padding-left: 8px;
-      border-left: 1px solid var(--border);
+      opacity: 0.72;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    /* Risk Gate Countdown Card */
-    .risk-card {
+    /* Monochrome Cancelable Hold Card */
+    .hold-card {
       position: absolute;
-      top: 52px;
+      top: 58px;
       left: 50%;
-      transform: translateX(-50%) translateY(-6px);
-      z-index: 20;
-      width: min(360px, calc(100% - 32px));
-      background: rgba(18, 16, 12, 0.96);
-      border: 1px solid rgba(251, 191, 36, 0.65);
-      border-radius: 11px;
-      padding: 12px 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 25;
+      width: min(340px, calc(100% - 32px));
+      background: var(--ink);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
-    .risk-card.visible {
+    .hold-card.visible {
       opacity: 1;
       pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
-    .risk-head {
+    .hold-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--amber);
+      font-size: 13px;
+      font-weight: 700;
       margin-bottom: 6px;
     }
-    .risk-body {
+    .hold-top span.mono { font-family: var(--font-mono); font-weight: 500; }
+    .hold-desc {
       font-size: 12.5px;
-      color: var(--ink-dim);
-      margin-bottom: 10px;
+      color: #cfcfcf;
+      margin-bottom: 12px;
     }
-    .risk-bar-track {
-      height: 4px;
+    .hold-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
       border-radius: 99px;
-      background: rgba(251, 191, 36, 0.18);
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .risk-bar-fill {
+    .hold-fill {
       height: 100%;
       width: 100%;
-      background: var(--amber);
-      transition: width 0.08s linear;
+      background: var(--white);
+      transition: width 0.05s linear;
     }
-    .risk-foot {
+    .hold-actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-mute);
+      font-size: 11.5px;
+      color: #a3a3a3;
+    }
+    .hold-cancel {
+      background: var(--white);
+      color: var(--ink);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    /* Miniature Desktop App Window (matches prototype/chained_audio_proto.py) */
-    .win-app {
-      position: relative;
-      background: #f3f5f8;
-      color: #111827;
+    /* Clean Monochrome App Window inside Stage */
+    .app-win {
+      border: 1px solid var(--line-dark);
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
       overflow: hidden;
+      background: var(--white);
     }
-    .win-chrome {
+    .app-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
-      background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
-      font-size: 11.5px;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12px;
       font-weight: 600;
-      color: #1f2937;
     }
-    .win-chrome span.sub {
-      font-family: var(--font-mono);
-      font-weight: 400;
-      font-size: 10.5px;
-      color: #6b7280;
+    .app-dots {
+      display: flex;
+      gap: 6px;
     }
-    .win-toolbar {
+    .app-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid #b5b5b5;
+      display: block;
+    }
+    .app-toolbar {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      padding: 10px 12px;
-      background: #f3f4f6;
-      border-bottom: 1px solid #e5e7eb;
+      gap: 8px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
     }
-    .win-btn {
-      position: relative;
-      height: 28px;
-      border-radius: 5px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #111827;
-      font-family: var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 500;
+    .app-btn {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--line-dark);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.25s ease, transform 0.2s ease;
       white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.25s ease, transform 0.2s ease;
     }
-    .win-btn.hidden-slot {
+    .app-btn.locked {
       opacity: 0;
+      transform: scale(0.95);
       pointer-events: none;
-      transform: scale(0.94);
     }
-    .win-btn.target-highlight {
-      border-color: #0284c7;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.55);
-      background: #e0f2fe;
+    .app-btn.targeting {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px var(--ink);
     }
-    .win-btn.clicked-ok {
-      border-color: #059669;
-      background: #d1fae5;
-      color: #065f46;
+    .app-btn.done {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
     }
-    .win-body {
-      padding: 10px 12px;
-      background: #ffffff;
+    .app-canvas {
+      padding: 16px 14px;
+      display: grid;
+      gap: 9px;
     }
-    .win-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: #4b5563;
-      margin-bottom: 10px;
-    }
-    .win-table th {
-      text-align: left;
-      background: #f9fafb;
-      color: #374151;
-      padding: 4px 6px;
-      border-bottom: 1px solid #e5e7eb;
-      font-weight: 600;
-    }
-    .win-table td {
-      padding: 3.5px 6px;
-      border-bottom: 1px solid #f3f4f6;
-    }
-    .win-status {
-      padding: 7px 10px;
+    .skeleton-row {
+      display: grid;
+      grid-template-columns: 56px 1.2fr 0.7fr 48px;
+      gap: 12px;
+      align-items: center;
+      padding: 6px 8px;
       border-radius: 6px;
-      background: #f9fafb;
-      border: 1px solid #d1d5db;
+      background: var(--surface);
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
-      color: #1f2937;
+      color: var(--ink-2);
     }
-    .win-footer {
-      display: grid;
-      grid-template-columns: 1fr 1fr 0.6fr 1fr 1fr;
-      gap: 6px;
-      padding: 9px 12px;
-      background: #f3f4f6;
-      border-top: 1px solid #e5e7eb;
-    }
-
-    /* Overlay crosshair & raw->snap vector inside simulator */
-    .sim-overlay-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 12;
-    }
-    .raw-dot, .snap-ring {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      opacity: 0;
-      transition: opacity 0.18s ease, left 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .raw-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--amber);
-      border: 2px solid #07090e;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
-    }
-    .snap-ring {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--emerald);
-      background: rgba(52, 211, 153, 0.16);
-      box-shadow: 0 0 18px rgba(52, 211, 153, 0.55);
-    }
-    .raw-dot.show, .snap-ring.show { opacity: 1; }
-
-    /* Telemetry Strip below Simulator */
-    .sim-telemetry {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.018);
-    }
-    .sim-stat {
-      padding: 10px 14px;
-      border-right: 1px solid var(--border);
-    }
-    .sim-stat:last-child { border-right: none; }
-    .sim-stat-k {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-mute);
-      margin-bottom: 2px;
-    }
-    .sim-stat-v {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .sim-voice-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      background: #0a0e16;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-dim);
-    }
-    .wave {
-      display: inline-flex;
-      align-items: center;
-      gap: 2.5px;
-      height: 16px;
-    }
-    .wave i {
-      display: block;
-      width: 2.5px;
-      height: 4px;
-      border-radius: 2px;
-      background: var(--cyan);
-      opacity: 0.45;
-      transition: height 0.12s ease;
-    }
-    .wave.active i {
-      opacity: 1;
-      animation: wavePulse 0.65s ease-in-out infinite alternate;
-    }
-    .wave.active i:nth-child(2) { animation-delay: 0.1s; }
-    .wave.active i:nth-child(3) { animation-delay: 0.2s; }
-    .wave.active i:nth-child(4) { animation-delay: 0.3s; }
-    .wave.active i:nth-child(5) { animation-delay: 0.15s; }
-    @keyframes wavePulse {
-      from { height: 4px; }
-      to { height: 15px; }
-    }
-
-    /* Key Numbers Strip */
-    .metrics-strip {
-      margin: 24px 0 88px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-elev);
-      overflow: hidden;
-    }
-    .metric-cell {
-      padding: 24px 22px;
-      border-right: 1px solid var(--border);
-    }
-    .metric-cell:last-child { border-right: none; }
-    .metric-val {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 3vw, 34px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-    .metric-val .unit {
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--cyan);
-      margin-left: 2px;
-    }
-    .metric-label {
-      font-size: 13.5px;
-      color: var(--ink);
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-    .metric-sub {
+    .app-status-line {
+      margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
       font-size: 12.5px;
-      color: var(--ink-mute);
-    }
-
-    /* Sections */
-    section.block {
-      padding: 72px 0;
-      border-top: 1px solid var(--border);
-    }
-    .section-head {
-      max-width: 680px;
-      margin-bottom: 40px;
-    }
-    .section-kicker {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--cyan);
-      margin-bottom: 10px;
-    }
-    h2 {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 3.6vw, 38px);
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      margin: 0 0 12px;
-    }
-    .section-desc {
-      color: var(--ink-dim);
-      font-size: 15.5px;
-      margin: 0;
-    }
-
-    /* Interactive 5-Stage Pipeline */
-    .pipe-tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .pipe-step {
-      text-align: left;
-      padding: 15px 14px;
-      border-radius: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      font-weight: 600;
       color: var(--ink);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
-      font-family: var(--font-sans);
-    }
-    .pipe-step:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
-    .pipe-step.active {
-      background: rgba(56, 189, 248, 0.085);
-      border-color: rgba(56, 189, 248, 0.55);
-    }
-    .pipe-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--cyan);
-      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
-    }
-    .pipe-title {
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .pipe-sub {
-      font-size: 12px;
-      color: var(--ink-mute);
-    }
-    .pipe-detail {
-      background: var(--bg-elev);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 24px 26px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-      gap: 28px;
       align-items: center;
+      gap: 12px;
     }
-    .pipe-detail h3 {
-      font-family: var(--font-display);
-      font-size: 20px;
-      margin: 0 0 8px;
-      letter-spacing: -0.02em;
+    .app-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.8fr 1fr 1fr;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
     }
-    .pipe-detail p {
-      margin: 0 0 14px;
-      color: var(--ink-dim);
-      font-size: 14.5px;
+
+    /* Animated Monochrome Cursor */
+    .demo-cursor {
+      position: absolute;
+      left: 50%;
+      top: 75%;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.1s ease;
     }
-    .pipe-chips {
+    .demo-cursor.show { opacity: 1; }
+    .demo-cursor.clicking { transform: scale(0.84); }
+    .click-ripple {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 19;
+    }
+    .click-ripple.pop {
+      animation: rippleOut 0.45s ease-out forwards;
+    }
+    @keyframes rippleOut {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+    }
+
+    /* Showcase Controls Bar */
+    .showcase-foot {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
       flex-wrap: wrap;
+    }
+    .spoken-quote {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .spoken-quote strong { color: var(--ink); }
+    .mini-actions {
+      display: flex;
       gap: 8px;
     }
-    .chip {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--border);
-      color: var(--ink-dim);
+    .mini-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line-dark);
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .pipe-spec {
-      background: #080b12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.75;
-      color: var(--ink-dim);
-    }
-    .pipe-spec .k { color: var(--ink-mute); }
-    .pipe-spec .v { color: var(--emerald); }
-    .pipe-spec .c { color: var(--cyan); }
+    .mini-btn:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
 
-    /* Protocol Findings Grid */
-    .findings-grid {
-      margin-top: 26px;
+    /* Giant Numbers */
+    .numbers {
+      padding: 72px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+    }
+    .num-item {
+      padding: 12px 24px;
+      border-right: 1px solid var(--line);
+    }
+    .num-item:last-child { border-right: none; }
+    .num-big {
+      font-family: var(--font-mono);
+      font-size: clamp(40px, 5vw, 60px);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+    .num-cap {
+      font-size: 14.5px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    /* Visual Comparison Section */
+    .section {
+      padding: 88px 0;
+    }
+    .section-title {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin: 0 0 42px;
+      text-align: center;
+    }
+    .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+      gap: 24px;
     }
-    .finding-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px;
     }
-    .finding-badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--cyan-soft);
-      color: var(--cyan);
-      margin-bottom: 10px;
-    }
-    .finding-badge.green { background: var(--emerald-soft); color: var(--emerald); }
-    .finding-badge.amber { background: var(--amber-soft); color: var(--amber); }
-    .finding-card h3 {
-      font-family: var(--font-display);
-      font-size: 17px;
-      margin: 0 0 8px;
-      letter-spacing: -0.015em;
-    }
-    .finding-card p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--ink-dim);
-    }
-
-    /* Benchmarks Panel */
-    .tab-bar {
-      display: inline-flex;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 11px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      padding: 8px 15px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: var(--ink-dim);
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--ink);
-    }
-    .bench-panel { display: none; }
-    .bench-panel.active { display: block; }
-
-    .bench-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-      gap: 20px;
-      align-items: start;
-    }
-    .card {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-    }
-    .card h3 {
-      font-family: var(--font-display);
-      font-size: 17px;
-      margin: 0 0 6px;
-    }
-    .card-sub {
-      font-size: 13px;
-      color: var(--ink-mute);
-      margin: 0 0 20px;
-    }
-
-    /* Horizontal Bar Chart */
-    .bar-row {
-      margin-bottom: 16px;
-    }
-    .bar-row:last-child { margin-bottom: 0; }
-    .bar-meta {
+    .compare-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
-      margin-bottom: 6px;
-      font-size: 13px;
+      margin-bottom: 24px;
     }
-    .bar-name { font-weight: 500; color: var(--ink); }
-    .bar-name small {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-mute);
-      margin-left: 6px;
+    .compare-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
     }
-    .bar-val {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--ink-dim);
-      white-space: nowrap;
-    }
-    .bar-track {
-      height: 10px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.05);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: #475569;
-    }
-    .bar-fill.primary { background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
-    .bar-fill.secondary { background: rgba(56, 189, 248, 0.55); }
-    .bar-fill.warn { background: rgba(251, 191, 36, 0.65); }
-
-    /* Stacked Token Bar */
-    .stack-bar {
-      display: flex;
-      height: 18px;
-      border-radius: 7px;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.05);
-      margin: 10px 0 8px;
-    }
-    .stack-seg { height: 100%; }
-    .seg-img { background: var(--cyan); }
-    .seg-aud { background: var(--emerald); }
-    .seg-txt { background: #6366f1; }
-    .seg-thk { background: var(--amber); }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-dim);
-      margin-top: 12px;
-    }
-    .legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
-
-    /* Clean Data Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-elev);
-    }
-    table.data {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      min-width: 620px;
-    }
-    table.data th {
-      text-align: left;
-      padding: 12px 16px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-mute);
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.02);
-    }
-    table.data td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      color: var(--ink-dim);
-    }
-    table.data tr:last-child td { border-bottom: none; }
-    table.data td.mono { font-family: var(--font-mono); color: var(--ink); font-size: 12.5px; }
-    table.data tr.hl td { background: rgba(56, 189, 248, 0.055); color: var(--ink); }
-
-    /* Cost Estimator Slider */
-    .slider-box {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 10px;
-      background: #080b12;
-      border: 1px solid var(--border);
-    }
-    .slider-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .compare-head span {
       font-family: var(--font-mono);
       font-size: 12px;
-      margin-bottom: 8px;
+      color: var(--ink-3);
     }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--cyan);
-      cursor: pointer;
+    .vbar {
+      margin-bottom: 18px;
     }
-    .cost-readout {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+    .vbar:last-child { margin-bottom: 0; }
+    .vbar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 7px;
     }
-    .cost-pill {
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+    .vbar-top strong { font-weight: 700; }
+    .vbar-top span.dim { color: var(--ink-2); }
+    .vbar-top span.val { font-family: var(--font-mono); font-size: 13px; }
+    .vbar-track {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      overflow: hidden;
     }
-    .cost-pill small { display: block; font-size: 11px; color: var(--ink-mute); font-family: var(--font-mono); }
-    .cost-pill strong { font-family: var(--font-mono); font-size: 16px; color: var(--emerald); }
+    .vbar-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: #cfcfcf;
+    }
+    .vbar-fill.black { background: var(--ink); }
 
-    /* Safety 3-column grid */
-    .safety-grid {
+    /* 3 Visual Feature Tiles (Show, Don't Tell) */
+    .features {
+      padding: 16px 0 96px;
+    }
+    .feat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 22px;
     }
-    .safety-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-    }
-    .safety-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-strong);
-      color: var(--cyan);
-    }
-    .safety-card h3 {
-      font-family: var(--font-display);
-      font-size: 17px;
-      margin: 0 0 8px;
-    }
-    .safety-card p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--ink-dim);
-    }
-
-    /* Quickstart Terminal */
-    .quickstart-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-      gap: 20px;
-      align-items: start;
-    }
-    .terminal {
-      background: #06080d;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-    .term-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.025);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-mute);
-    }
-    .term-body {
-      padding: 18px;
-      margin: 0;
-      font-size: 12.8px;
-      line-height: 1.75;
-      color: #dbe4f0;
-      overflow-x: auto;
-    }
-    .term-body .cm { color: #64748b; }
-    .term-body .cmd { color: var(--cyan); }
-    .term-body .str { color: var(--emerald); }
-
-    .cmd-list {
+    .feat-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 26px;
+      background: var(--white);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 18px;
     }
-    .cmd-item {
-      padding: 14px 16px;
+    .feat-visual {
+      height: 112px;
       border-radius: 11px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
     }
-    .cmd-item code {
-      display: block;
-      font-size: 12.5px;
-      color: var(--cyan);
-      margin-bottom: 4px;
+    .feat-card h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
-    .cmd-item span {
-      font-size: 13px;
-      color: var(--ink-dim);
+    .feat-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    /* Bottom Download Banner */
+    .dl-banner {
+      padding: 72px 28px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+    .dl-banner h2 {
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 0 0 12px;
+    }
+    .dl-banner p {
+      color: var(--ink-2);
+      font-size: 16px;
+      margin: 0 0 32px;
     }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0 52px;
-      color: var(--ink-mute);
+      padding: 34px 0 44px;
       font-size: 13.5px;
+      color: var(--ink-3);
     }
-    .footer-inner {
+    .foot-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
     }
-    .footer-links {
+    .foot-links {
       display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
+      gap: 22px;
     }
-    .footer-links a:hover { color: var(--ink); }
+    .foot-links a:hover { color: var(--ink); }
 
-    @media (max-width: 960px) {
-      .hero-grid, .pipe-detail, .bench-grid, .quickstart-grid { grid-template-columns: 1fr; }
-      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
-      .metric-cell:nth-child(2) { border-right: none; }
-      .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
-      .pipe-tabs { grid-template-columns: repeat(2, 1fr); }
-      .findings-grid, .safety-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+    @media (max-width: 860px) {
+      .compare-grid, .feat-grid, .numbers-grid { grid-template-columns: 1fr; }
+      .num-item { border-right: none; border-bottom: 1px solid var(--line); padding: 22px 12px; }
+      .num-item:last-child { border-bottom: none; }
+      .app-toolbar { grid-template-columns: repeat(3, 1fr); }
+      .nav-right a:not(.nav-dl) { display: none; }
     }
     @media (max-width: 560px) {
-      .metrics-strip, .sim-telemetry { grid-template-columns: 1fr; }
-      .metric-cell, .sim-stat { border-right: none; border-bottom: 1px solid var(--border); }
-      .metric-cell:last-child, .sim-stat:last-child { border-bottom: none; }
-      .win-toolbar { grid-template-columns: repeat(3, 1fr); }
+      .hero { padding: 56px 0 48px; }
+      .big-btn { width: 100%; justify-content: center; }
+      .showcase-frame { padding: 14px; }
+      .stage { padding: 62px 14px 16px; }
+      .app-footer { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -1091,1041 +683,475 @@
   <header class="nav">
     <div class="container nav-inner">
       <a href="#" class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 17L19 5l-5 15-3-6-7-3z" />
           </svg>
         </span>
         Glide
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#architecture">How it works</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#safety">Safety &amp; HUD</a>
-        <a href="#quickstart">Quickstart</a>
+      <nav class="nav-right" aria-label="Primary">
+        <a href="#demo">Demo</a>
+        <a href="#speed">Speed</a>
+        <a href="https://github.com/Sero01/glide" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-dl" href="https://github.com/Sero01/glide/releases/latest/download/glide-rs.exe">Download</a>
       </nav>
-      <a class="nav-cta" href="https://github.com/Sero01/glide" target="_blank" rel="noopener">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-        </svg>
-        Sero01/glide
-      </a>
     </div>
   </header>
 
   <main>
     <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="eyebrow">
-            <span class="eyebrow-dot"></span>
-            Windows 10/11 · Single Rust Binary · Gemini 4 Live
-          </div>
-          <h1>Voice-to-click at desktop speed.</h1>
-          <p class="hero-lead">
-            Glide pairs <strong>DXGI Desktop Duplication</strong> and local <strong>Silero VAD</strong> with a persistent Gemini Live WebSocket. It snaps predicted coordinates onto native Windows UI Automation controls and clicks in <strong>786 ms</strong> — with a capture-excluded Direct2D HUD.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#quickstart">Build &amp; Run</a>
-            <a class="btn btn-ghost" href="https://github.com/Sero01/glide" target="_blank" rel="noopener">View Source on GitHub</a>
-          </div>
-          <div class="hero-footnotes">
-            <span>41/41 offline tests passing</span>
-            <span>0.00 px snapped error</span>
-            <span>264 tokens / 720p frame</span>
-          </div>
+    <section class="hero" id="demo">
+      <div class="container">
+        <h1>Speak. Watch it click.</h1>
+        <p class="hero-sub">
+          Real-time voice control for Windows. Built to move like a mouse, not a chatbot.
+        </p>
+
+        <div class="cta-row">
+          <a class="big-btn big-btn-dark" href="https://github.com/Sero01/glide/releases/latest/download/glide-rs.exe">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.5L10.6 4.4V11.6H3V5.5ZM11.6 4.25L21 3V11.6H11.6V4.25ZM3 12.6H10.6V19.65L3 18.6V12.6ZM11.6 12.6H21V21L11.6 19.8V12.6Z"/>
+            </svg>
+            <span class="big-btn-text">
+              <strong>Download for Windows</strong>
+              <span>glide-rs.exe · Windows 10 / 11 x64</span>
+            </span>
+          </a>
+
+          <a class="big-btn big-btn-light" href="https://github.com/Sero01/glide" target="_blank" rel="noopener">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+            <span class="big-btn-text">
+              <strong>GitHub Source</strong>
+              <span>Sero01/glide · Open Source Rust</span>
+            </span>
+          </a>
         </div>
 
-        <!-- Interactive Closed-Loop Simulator -->
-        <div class="sim-shell" aria-label="Interactive Glide 3-step benchmark replay">
-          <div class="sim-topbar">
-            <div class="sim-title-group">
-              <span>LIVE BENCHMARK REPLAY</span>
-              <span style="color:var(--ink-mute)">·</span>
-              <span>1920×1080 → 1280×720</span>
-            </div>
-            <div class="sim-controls">
-              <button class="btn btn-primary btn-sm" id="btnReplayChain" type="button">Play 3-Step Chain</button>
-              <button class="btn btn-ghost btn-sm" id="btnRiskDemo" type="button">Test Risk Gate</button>
-            </div>
-          </div>
+        <div class="cta-meta">
+          v0.1.0 · <a href="https://github.com/Sero01/glide/releases/latest">Portable ZIP with VAD model</a> · Requires a Gemini API key
+        </div>
 
-          <div class="sim-stage" id="simStage">
-            <!-- Capture-Excluded Direct2D HUD Pill -->
-            <div class="hud-pill" id="hudPill" data-phase="idle">
-              <span class="hud-dot"></span>
-              <span id="hudText">Glide · Idle</span>
-              <span class="hud-tag">WDA_EXCLUDEFROMCAPTURE</span>
+        <!-- Visual Live Desktop Showcase -->
+        <div class="showcase-frame">
+          <div class="stage" id="stage">
+            <div class="glide-hud" id="glideHud">
+              <span class="hud-wave" id="hudWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span id="hudLabel">Listening</span>
+              <span class="hud-clock" id="hudClock">0.00 s</span>
             </div>
 
-            <!-- 2-Second Cancelable Risk Countdown Card -->
-            <div class="risk-card" id="riskCard" role="status" aria-live="polite">
-              <div class="risk-head">
-                <span>LOCAL RISK GATE · HIGH-IMPACT ACTION</span>
-                <span id="riskTimer">2.0s</span>
+            <div class="hold-card" id="holdCard" role="status" aria-live="polite">
+              <div class="hold-top">
+                <span>Confirm risky click</span>
+                <span class="mono" id="holdSecs">2.0 s</span>
               </div>
-              <div class="risk-body">
-                About to click <strong>Delete Workspace</strong>. Move mouse &gt;30 px, press <code>Esc</code>, or speak to cancel.
-              </div>
-              <div class="risk-bar-track"><div class="risk-bar-fill" id="riskFill"></div></div>
-              <div class="risk-foot">
-                <span>0 ms local rule match</span>
-                <button class="btn btn-ghost btn-sm" id="btnAbortRisk" type="button" style="padding:3px 9px;font-size:11px;">Cancel Now</button>
+              <div class="hold-desc">Clicking <strong>Delete Workspace</strong>. Move mouse or press Esc to cancel.</div>
+              <div class="hold-track"><div class="hold-fill" id="holdFill"></div></div>
+              <div class="hold-actions">
+                <span>Auto-cancels on movement</span>
+                <button class="hold-cancel" id="btnCancelHold" type="button">Cancel</button>
               </div>
             </div>
 
-            <!-- Raw Prediction & UIA Magnetic Snap Markers -->
-            <div class="sim-overlay-layer">
-              <div class="raw-dot" id="rawDot" title="Model raw prediction"></div>
-              <div class="snap-ring" id="snapRing" title="UIA snapped click target"></div>
+            <div class="demo-cursor" id="demoCursor" aria-hidden="true">
+              <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
+                <path d="M2 2L17 13L10 14.2L13 21L10.2 22.2L7.2 15.4L2 19.5V2Z" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
             </div>
+            <div class="click-ripple" id="clickRipple"></div>
 
-            <!-- Miniature Desktop Dialog -->
-            <div class="win-app" id="winApp">
-              <div class="win-chrome">
-                <span>Workspace Manager</span>
-                <span class="sub">telemetry_events_2026_q4.parquet</span>
+            <div class="app-win">
+              <div class="app-bar">
+                <span>Workspace</span>
+                <div class="app-dots" aria-hidden="true"><span></span><span></span><span></span></div>
               </div>
-              <div class="win-toolbar">
-                <div class="win-btn" data-btn="New Project">New Project</div>
-                <div class="win-btn" data-btn="Import JSON">Import JSON</div>
-                <div class="win-btn" data-btn="Run Diagnostics">Run Diagnostics</div>
-                <div class="win-btn hidden-slot" data-btn="Export CSV" id="btnExportCsv">Export CSV</div>
-                <div class="win-btn" data-btn="Sync Cloud">Sync Cloud</div>
+              <div class="app-toolbar">
+                <div class="app-btn" data-btn="New Project">New Project</div>
+                <div class="app-btn" data-btn="Import JSON">Import JSON</div>
+                <div class="app-btn" data-btn="Run Diagnostics">Run Diagnostics</div>
+                <div class="app-btn locked" data-btn="Export CSV" id="btnExport">Export CSV</div>
+                <div class="app-btn" data-btn="Sync Cloud">Sync Cloud</div>
               </div>
-              <div class="win-body">
-                <table class="win-table">
-                  <thead>
-                    <tr><th>Row</th><th>Event</th><th>Duration</th><th>Status</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>001</td><td>dxgi_frame_capture</td><td>5.2 ms</td><td>OK</td></tr>
-                    <tr><td>002</td><td>silero_vad_end</td><td>0.7 ms</td><td>OK</td></tr>
-                    <tr><td>003</td><td>gemini4_live_tool</td><td>613.2 ms</td><td>OK</td></tr>
-                    <tr><td>004</td><td>uia_snap_click</td><td>1.1 ms</td><td>OK</td></tr>
-                  </tbody>
-                </table>
-                <div class="win-status" id="winStatus">Status: Idle — Run diagnostics to unlock export</div>
+              <div class="app-canvas">
+                <div class="skeleton-row"><span>001</span><span>diagnostics_check</span><span>5.2 ms</span><span>OK</span></div>
+                <div class="skeleton-row"><span>002</span><span>voice_turn_end</span><span>0.7 ms</span><span>OK</span></div>
+                <div class="skeleton-row"><span>003</span><span>button_click_snap</span><span>0.0 px</span><span>OK</span></div>
+                <div class="app-status-line">
+                  <span id="appStatus">Ready — Run diagnostics to unlock export</span>
+                  <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-3);" id="stepCounter">0 / 3</span>
+                </div>
               </div>
-              <div class="win-footer">
-                <div class="win-btn" data-btn="Preferences">Preferences</div>
-                <div class="win-btn" data-btn="Clear Cache">Clear Cache</div>
+              <div class="app-footer">
+                <div class="app-btn" data-btn="Preferences">Preferences</div>
+                <div class="app-btn" data-btn="Clear Cache">Clear Cache</div>
                 <div></div>
-                <div class="win-btn hidden-slot" data-btn="Save Changes" id="btnSaveChanges">Save Changes</div>
-                <div class="win-btn" data-btn="Cancel">Cancel</div>
+                <div class="app-btn locked" data-btn="Save Changes" id="btnSave">Save Changes</div>
+                <div class="app-btn" data-btn="Cancel">Cancel</div>
               </div>
             </div>
           </div>
 
-          <div class="sim-voice-bar">
-            <span class="wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-            <span id="voiceTranscript">Press "Play 3-Step Chain" to replay the measured voice-to-click benchmark.</span>
-          </div>
-
-          <div class="sim-telemetry">
-            <div class="sim-stat">
-              <div class="sim-stat-k">Step Latency</div>
-              <div class="sim-stat-v" id="telLatency">778.4 ms</div>
+          <div class="showcase-foot">
+            <div class="spoken-quote" id="spokenQuote">
+              <strong>“Run diagnostics, export CSV, and save changes.”</strong>
             </div>
-            <div class="sim-stat">
-              <div class="sim-stat-k">Snap Error</div>
-              <div class="sim-stat-v" id="telError" style="color:var(--emerald)">0.00 px</div>
-            </div>
-            <div class="sim-stat">
-              <div class="sim-stat-k">Snap Mode</div>
-              <div class="sim-stat-v" id="telMode">local_magnetic</div>
-            </div>
-            <div class="sim-stat">
-              <div class="sim-stat-k">IMAGE Tokens</div>
-              <div class="sim-stat-v" id="telImgTok">264 → 462</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4-Metric Telemetry Strip -->
-      <div class="container">
-        <div class="metrics-strip">
-          <div class="metric-cell">
-            <div class="metric-val">613<span class="unit">ms</span></div>
-            <div class="metric-label">Warm Tool-Call TTFT</div>
-            <div class="metric-sub">gemini-4-live BidiGenerateContent · 4× faster than OpenRouter Qwen</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-val">264<span class="unit">tok</span></div>
-            <div class="metric-label">Per 1280×720 Frame</div>
-            <div class="metric-sub">3.6× leaner than Qwen (945) · 4.3× leaner than Flash Lite HTTP (1,132)</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-val">13.3<span class="unit">ms</span></div>
-            <div class="metric-label">Local Capture + PNG</div>
-            <div class="metric-sub">DXGI + SIMD resize in Rust · 10.1× faster than Python GDI (134.2 ms)</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-val">0.00<span class="unit">px</span></div>
-            <div class="metric-label">Snapped Click Error</div>
-            <div class="metric-sub">Guarded UIA snap + global label fallback across 105×30 px controls</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Architecture / Closed-Loop Flow -->
-    <section class="block" id="architecture">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Closed-Loop Architecture</div>
-          <h2>Five stages. One native binary.</h2>
-          <p class="section-desc">
-            Every millisecond between speech end and Win32 click was measured on real desktop hardware. Click any stage to inspect its runtime path and latency budget.
-          </p>
-        </div>
-
-        <div class="pipe-tabs" role="tablist" aria-label="Pipeline stages">
-          <button class="pipe-step active" type="button" data-stage="0">
-            <div class="pipe-num"><span>01</span><span>~5.2 ms</span></div>
-            <div class="pipe-title">DXGI Capture</div>
-            <div class="pipe-sub">Dirty rects + SIMD</div>
-          </button>
-          <button class="pipe-step" type="button" data-stage="1">
-            <div class="pipe-num"><span>02</span><span>&lt;1 ms</span></div>
-            <div class="pipe-title">Silero VAD</div>
-            <div class="pipe-sub">WASAPI + ONNX</div>
-          </button>
-          <button class="pipe-step" type="button" data-stage="2">
-            <div class="pipe-num"><span>03</span><span>613 ms</span></div>
-            <div class="pipe-title">Gemini Live WS</div>
-            <div class="pipe-sub">Full-duplex Bidi</div>
-          </button>
-          <button class="pipe-step" type="button" data-stage="3">
-            <div class="pipe-num"><span>04</span><span>&lt;15 ms</span></div>
-            <div class="pipe-title">UIA Grounding</div>
-            <div class="pipe-sub">Guarded snap + crop</div>
-          </button>
-          <button class="pipe-step" type="button" data-stage="4">
-            <div class="pipe-num"><span>05</span><span>50 ms+</span></div>
-            <div class="pipe-title">Act &amp; Settle</div>
-            <div class="pipe-sub">Atomic toolResponse</div>
-          </button>
-        </div>
-
-        <div class="pipe-detail" id="pipeDetail">
-          <div>
-            <h3 id="pipeHeading">DXGI Desktop Duplication &amp; Static Cache</h3>
-            <p id="pipeDesc">
-              Acquires monitor frames directly from the GPU via IDXGIOutputDuplication, tracks dirty/move rectangles to skip idle frames (cutting 60–80% of video volume), downscales 1920×1080 → 1280×720 with SIMD fast_image_resize, and reuses encoded bytes in O(1) when the screen has not changed.
-            </p>
-            <div class="pipe-chips" id="pipeChips">
-              <span class="chip">src/capture.rs</span>
-              <span class="chip">IDXGIOutputDuplication</span>
-              <span class="chip">DXGI_ERROR_ACCESS_LOST recovery</span>
-              <span class="chip">encode_or_cached</span>
-            </div>
-          </div>
-          <div class="pipe-spec" id="pipeSpec">
-            <div><span class="k">initial_dxgi_ms:</span> <span class="v">5.16 – 5.68 ms</span></div>
-            <div><span class="k">resize_plus_png:</span> <span class="v">8.11 ms</span></div>
-            <div><span class="k">total_pipeline:</span> <span class="c">13.27 ms (10.1× vs Python)</span></div>
-            <div><span class="k">jpeg_420_option:</span> <span class="v">67.9 KB @ 13.93 ms</span></div>
-          </div>
-        </div>
-
-        <div class="findings-grid">
-          <div class="finding-card">
-            <span class="finding-badge">-186.3 ms saved per turn</span>
-            <h3>Client VAD beats Server VAD</h3>
-            <p>
-              Local ONNX Silero VAD sends explicit <code>activityStart</code> and <code>activityEnd</code> markers instead of waiting out Gemini's server trailing-silence timeout (<strong>786.7 ms</strong> vs <strong>973.0 ms</strong>). On <code>speech_start</code>, Glide forces a fresh frame push so the screen enters KV context while you are still talking.
-            </p>
-          </div>
-          <div class="finding-card">
-            <span class="finding-badge green">Multi-step chains unblocked</span>
-            <h3>Atomic Multimodal toolResponse</h3>
-            <p>
-              Streaming <code>realtimeInput.video</code> while the model is blocked on a <code>toolCall</code> froze <code>IMAGE</code> tokens at 264 and blinded later steps. Returning the settled screenshot inside <code>functionResponses[].parts</code> advanced context cleanly (<code>264 → 396 → 462</code>) and hit newly unlocked controls.
-            </p>
-          </div>
-          <div class="finding-card">
-            <span class="finding-badge">No Set-of-Mark badge blur</span>
-            <h3>Clean Pixels + Guarded Semantic Snap</h3>
-            <p>
-              At 264 tokens per 720p frame, stamped numeric badges blur and shift across scrolls. Glide streams clean pixels and snaps <code>[0..1000]</code> coordinates against a lock-free UIA tree (<code>±48 px</code>, <code>&gt;= 0.55</code> label similarity) with a <code>&gt;= 0.85</code> foreground label fallback that recovered a <code>349.7 px</code> drift to <code>0.00 px</code>.
-            </p>
-          </div>
-          <div class="finding-card">
-            <span class="finding-badge amber">Zero echo-loop risk</span>
-            <h3>Silent Act Mode Suppression</h3>
-            <p>
-              <code>gemini-4-live</code> requires <code>responseModalities: ["AUDIO"]</code> and occasionally emitted up to <code>180 KB</code> (~3.8 s) of post-tool speech even when instructed to stay quiet. Glide drops outbound audio PCM during action turns so speaker output never loops back into Silero VAD.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Benchmarks: Latency, Token Usage, Local Pipeline, Cost -->
-    <section class="block" id="benchmarks">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Empirical Measurements</div>
-          <h2>Time, tokens, and cost — measured live.</h2>
-          <p class="section-desc">
-            All numbers below come directly from host benchmarks against live endpoints (<code>19.7 ms</code> TCP RTT to Google, <code>12.0 ms</code> to OpenRouter) and real Win32 GUI click verification.
-          </p>
-        </div>
-
-        <div class="tab-bar" role="tablist" aria-label="Benchmark views">
-          <button class="tab-btn active" type="button" data-bench="latency">Latency</button>
-          <button class="tab-btn" type="button" data-bench="tokens">Token Usage</button>
-          <button class="tab-btn" type="button" data-bench="local">Rust vs Python</button>
-          <button class="tab-btn" type="button" data-bench="cost">Cost &amp; Context</button>
-        </div>
-
-        <!-- Tab 1: Latency -->
-        <div class="bench-panel active" id="panel-latency">
-          <div class="bench-grid">
-            <div class="card">
-              <h3>Warm Time-to-Action (1280×720 Desktop Grounding)</h3>
-              <p class="card-sub">Lower is faster. All models hit the target control; Gemini Live runs over persistent WebSocket.</p>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">gemini-4-live <small>WebSocket · 1.2–1.3 px err</small></span>
-                  <span class="bar-val" style="color:var(--emerald)">613 – 619 ms</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill primary" style="width: 24.4%"></div></div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">gemini-3.8-live <small>WebSocket · 1.2–1.3 px err</small></span>
-                  <span class="bar-val">717 – 798 ms</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill secondary" style="width: 30%"></div></div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">gemini-3.5-flash-lite <small>HTTPS SSE · thinking: minimal · 0.2 px err</small></span>
-                  <span class="bar-val">990 – 1,126 ms</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill secondary" style="width: 42%"></div></div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">gemini-3.1-flash-lite <small>HTTPS SSE · budget: 0 · tail up to 6.3 s</small></span>
-                  <span class="bar-val">1,407 – 6,349 ms</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill warn" style="width: 68%"></div></div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">qwen/qwen3.8-omni-flash <small>OpenRouter SSE · reasoning off · 0.2 px err</small></span>
-                  <span class="bar-val">2,524 ms TTFT</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill" style="width: 98%"></div></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <h3>Spoken Voice End-to-End (Zero Text Prompt)</h3>
-              <p class="card-sub">16 kHz mono WAV streamed in 40 ms chunks to <code>models/gemini-4-live</code>.</p>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">Client Silero VAD <small>activityEnd · 0 ms silence</small></span>
-                  <span class="bar-val" style="color:var(--emerald)">786.7 ms</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill primary" style="width: 78.6%"></div></div>
-              </div>
-
-              <div class="bar-row" style="margin-bottom: 22px;">
-                <div class="bar-meta">
-                  <span class="bar-name">Server Auto VAD <small>1,000 ms silence pumped</small></span>
-                  <span class="bar-val" style="color:var(--amber)">973.0 ms (+186.3)</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill warn" style="width: 97.3%"></div></div>
-              </div>
-
-              <div class="pipe-spec" style="margin-top: 8px;">
-                <div><span class="k">3-step chain:</span> <span class="c">Run Diagnostics → Export CSV → Save Changes</span></div>
-                <div><span class="k">step_1_post_speech:</span> <span class="v">778.4 ms</span> (2.36 → 0.00 px)</div>
-                <div><span class="k">step_2_unlocked:</span> <span class="v">1,128.3 ms</span> (global_uia_label → 0.00 px)</div>
-                <div><span class="k">step_3_unlocked:</span> <span class="v">620.0 ms</span> (8.84 → 0.00 px)</div>
-                <div><span class="k">total_to_click_3:</span> <span class="c">2,989.9 ms</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 2: Token Usage -->
-        <div class="bench-panel" id="panel-tokens">
-          <div class="bench-grid">
-            <div class="card">
-              <h3>Tokens Per 1280×720 Desktop Frame</h3>
-              <p class="card-sub">Measured directly from API <code>usageMetadata</code> on identical 720p frames.</p>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">gemini-4-live / 3.8-live <small>WebSocket IMAGE modality</small></span>
-                  <span class="bar-val" style="color:var(--emerald)">264 IMAGE tok</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill primary" style="width: 23.3%"></div></div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">qwen/qwen3.8-omni-flash <small>OpenRouter prompt total</small></span>
-                  <span class="bar-val">945 – 975 tok</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill secondary" style="width: 85%"></div></div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span class="bar-name">gemini-3.5 / 3.1-flash-lite <small>HTTP SSE prompt total</small></span>
-                  <span class="bar-val">1,132 tok</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
-              </div>
-
-              <p style="font-size:13px; color:var(--ink-dim); margin:18px 0 0;">
-                Audio rate on <code>gemini-4-live</code> measured at <strong>~24 AUDIO tokens/sec</strong> (<code>49</code> tokens for a 2.04 s instruction on Client VAD; <code>151</code> tokens for a 6.12 s 3-step instruction).
-              </p>
-            </div>
-
-            <div class="card">
-              <h3>Measured Session Token Breakdown</h3>
-              <p class="card-sub">Exact prompt, thinking, and tool-call output tokens from live Win32 runs.</p>
-
-              <div style="margin-bottom: 18px;">
-                <div class="bar-meta">
-                  <span class="bar-name">Single-Step Voice Turn (Client VAD)</span>
-                  <span class="bar-val">650 prompt · 32 think · 25 out</span>
-                </div>
-                <div class="stack-bar">
-                  <div class="stack-seg seg-img" style="width: 43.2%" title="IMAGE: 264"></div>
-                  <div class="stack-seg seg-aud" style="width: 8.0%" title="AUDIO: 49"></div>
-                  <div class="stack-seg seg-txt" style="width: 39.4%" title="TEXT: 241"></div>
-                  <div class="stack-seg seg-thk" style="width: 9.4%" title="Thoughts+Resp: 57"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="bar-meta">
-                  <span class="bar-name">3-Step Dynamic Chain (Sliding Window)</span>
-                  <span class="bar-val">1,295 prompt · 33 think · 33 out</span>
-                </div>
-                <div class="stack-bar">
-                  <div class="stack-seg seg-img" style="width: 41.2%" title="IMAGE: 462 (264 -> 396 -> 462)"></div>
-                  <div class="stack-seg seg-aud" style="width: 13.5%" title="AUDIO: 151"></div>
-                  <div class="stack-seg seg-txt" style="width: 39.5%" title="TEXT: 443"></div>
-                  <div class="stack-seg seg-thk" style="width: 5.8%" title="Thoughts+Resp: 66"></div>
-                </div>
-              </div>
-
-              <div class="legend">
-                <span><i class="seg-img"></i> IMAGE (264 / 462)</span>
-                <span><i class="seg-aud"></i> AUDIO (49 / 151)</span>
-                <span><i class="seg-txt"></i> TEXT (241 / 443)</span>
-                <span><i class="seg-thk"></i> Think + Out</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 3: Local Pipeline -->
-        <div class="bench-panel" id="panel-local">
-          <div class="table-wrap">
-            <table class="data">
-              <thead>
-                <tr>
-                  <th>Local Stage (1920×1080 → 1280×720)</th>
-                  <th>Python Prototype (GDI + NumPy + zlib)</th>
-                  <th>Rust glide-rs (DXGI + SIMD + Fast PNG/JPEG)</th>
-                  <th>Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Screen capture</td>
-                  <td class="mono">62.32 ms</td>
-                  <td class="mono">5.16 – 5.68 ms (initial)</td>
-                  <td class="mono" style="color:var(--emerald)">~11× faster</td>
-                </tr>
-                <tr>
-                  <td>Resize + PNG encode</td>
-                  <td class="mono">71.90 ms (61.46 + 10.44 ms)</td>
-                  <td class="mono">8.11 ms (initial) / 8.39 – 9.08 ms PNG</td>
-                  <td class="mono" style="color:var(--emerald)">~8.8× faster</td>
-                </tr>
-                <tr class="hl">
-                  <td><strong>Full frame pipeline</strong></td>
-                  <td class="mono"><strong>134.22 ms</strong></td>
-                  <td class="mono"><strong>13.27 ms PNG · 13.93 ms JPEG (67.9 KB)</strong></td>
-                  <td class="mono" style="color:var(--emerald)"><strong>10.1× faster</strong></td>
-                </tr>
-                <tr>
-                  <td>Static desktop frames</td>
-                  <td class="mono">Re-encoded every frame</td>
-                  <td class="mono">O(1) cached reuse (encode_or_cached)</td>
-                  <td class="mono" style="color:var(--cyan)">Zero encode cost</td>
-                </tr>
-                <tr>
-                  <td>UIA click-time lookup</td>
-                  <td class="mono">Direct dialog boxes</td>
-                  <td class="mono">Lock-free ArcSwap · 15 ms guard (942 ms Electron scan isolated off-path)</td>
-                  <td class="mono" style="color:var(--cyan)">Non-blocking</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Tab 4: Cost & Context -->
-        <div class="bench-panel" id="panel-cost">
-          <div class="bench-grid">
-            <div class="table-wrap">
-              <table class="data" style="min-width: 520px;">
-                <thead>
-                  <tr>
-                    <th>Model</th>
-                    <th>Mode</th>
-                    <th>Tok / 720p</th>
-                    <th>Raw / Min</th>
-                    <th>Raw / Hr</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="hl">
-                    <td><strong>gemini-4-live</strong></td>
-                    <td>Full-duplex WS</td>
-                    <td class="mono">264</td>
-                    <td class="mono">~$0.023</td>
-                    <td class="mono">~$1.39</td>
-                  </tr>
-                  <tr>
-                    <td>qwen3.8-omni-flash-realtime</td>
-                    <td>Full-duplex WS</td>
-                    <td class="mono">~945</td>
-                    <td class="mono">~$0.014</td>
-                    <td class="mono">~$0.86</td>
-                  </tr>
-                  <tr>
-                    <td>gpt-realtime-2.1-mini</td>
-                    <td>Full-duplex WS</td>
-                    <td class="mono">~765</td>
-                    <td class="mono">~$0.046</td>
-                    <td class="mono">~$2.78</td>
-                  </tr>
-                  <tr>
-                    <td>gemini-3.5-flash-lite</td>
-                    <td>Turn-based (15 fpm)</td>
-                    <td class="mono">1,132</td>
-                    <td class="mono">~$0.0025</td>
-                    <td class="mono">~$0.15</td>
-                  </tr>
-                  <tr>
-                    <td>qwen3.8-omni-flash</td>
-                    <td>Turn-based (15 fpm)</td>
-                    <td class="mono">945–975</td>
-                    <td class="mono">~$0.0026</td>
-                    <td class="mono">~$0.15</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="card">
-              <h3>Idle-Frame Gating Impact</h3>
-              <p class="card-sub">Baseline assumes 1 FPS 720p + 30 s/min speech + 30 tool calls/min on <code>gemini-4-live</code>. Adjust how much idle screen time DXGI dirty-rect gating skips:</p>
-              <div class="slider-box">
-                <div class="slider-row">
-                  <span>DXGI dirty-rect idle skip</span>
-                  <strong id="skipVal" style="color:var(--cyan)">70%</strong>
-                </div>
-                <input type="range" id="skipSlider" min="0" max="85" step="5" value="70" aria-label="DXGI dirty rect idle skip percentage" />
-                <div class="cost-readout">
-                  <div class="cost-pill">
-                    <small>Est. Video Tokens / Min</small>
-                    <strong id="estVidTok">4,752 tok</strong>
-                  </div>
-                  <div class="cost-pill">
-                    <small>Est. Raw Rate / Hr</small>
-                    <strong id="estCostHr">$0.72 / hr</strong>
-                  </div>
-                </div>
-              </div>
-              <p style="font-size:12.5px; color:var(--ink-mute); margin:14px 0 0;">
-                Unpruned live sessions compound 5×–10× over multi-minute runs; Glide pairs dirty-rect gating with Silero VAD, <code>slidingWindow</code> compression, and 600 s idle warm-socket rotation.
-              </p>
+            <div class="mini-actions">
+              <button class="mini-btn" id="btnReplay" type="button">Replay</button>
+              <button class="mini-btn" id="btnSafetyDemo" type="button">Try Cancel Gate</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Safety & Windows Hardening -->
-    <section class="block" id="safety">
+    <!-- 3 Giant Numbers -->
+    <section class="numbers">
       <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Built for Real Desktops</div>
-          <h2>Fast enough to feel live. Safe enough to run daily.</h2>
-          <p class="section-desc">
-            Desktop automation fails on edge cases: self-capturing overlays, elevated UAC windows, runaway clicks, and mis-snapped buttons. Glide handles them in Win32 directly.
-          </p>
-        </div>
-
-        <div class="safety-grid">
-          <div class="safety-card">
-            <div class="safety-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
-            </div>
-            <h3>Capture-Excluded Direct2D HUD</h3>
-            <p>
-              Click-through topmost overlay (<code>WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE</code>) locked with <code>WDA_EXCLUDEFROMCAPTURE</code>. You see the status pill, target box, and countdown; DXGI never sees it.
-            </p>
+        <div class="numbers-grid">
+          <div class="num-item">
+            <div class="num-big">0.61 s</div>
+            <div class="num-cap">Warm response to click</div>
           </div>
-          <div class="safety-card">
-            <div class="safety-icon" aria-hidden="true" style="color:var(--amber)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 7v6c0 5.25 3.75 9.75 9 11 5.25-1.25 9-5.75 9-11V7l-9-5z"/><path d="M12 8v4M12 16h.01"/></svg>
-            </div>
-            <h3>0 ms Risk Gate &amp; Kill Switch</h3>
-            <p>
-              High-impact verbs (<code>Delete</code>, <code>Send</code>, <code>Pay</code>, <code>Confirm</code>) and hotkeys (<code>Shift+Delete</code>, <code>Alt+F4</code>) trigger a 2-second cancelable HUD countdown. Optional <code>WH_MOUSE_LL</code>/<code>WH_KEYBOARD_LL</code> hooks abort on physical mouse delta &gt;30 px or double-tap <code>Esc</code>.
-            </p>
+          <div class="num-item">
+            <div class="num-big">264</div>
+            <div class="num-cap">Tokens per 720p frame</div>
           </div>
-          <div class="safety-card">
-            <div class="safety-icon" aria-hidden="true" style="color:var(--emerald)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
-            </div>
-            <h3>UIPI, Voice Barge-In &amp; Self-Healing</h3>
-            <p>
-              Detects Administrator windows cleanly (<code>blocked_elevated_window</code>), aborts stale queued tool calls if you speak mid-action, auto-recovers <code>DXGI_ERROR_ACCESS_LOST</code> on lock/UAC, and returns 5 nearest UIA hints on <code>no_effect</code> clicks.
-            </p>
+          <div class="num-item">
+            <div class="num-big">0.00 px</div>
+            <div class="num-cap">Snapped click error</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Quickstart -->
-    <section class="block" id="quickstart">
+    <!-- Visual Speed & Token Comparison -->
+    <section class="section" id="speed">
       <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Quickstart</div>
-          <h2>From clone to live desktop loop in three commands.</h2>
-          <p class="section-desc">
-            Requires Windows 10/11 (x64), Rust (<code>x86_64-pc-windows-msvc</code>), and a Gemini API key. Silero VAD ONNX (<code>2.2 MB</code>) and offline test clips are included in the repo.
-          </p>
+        <h2 class="section-title">Measured on a real Windows desktop.</h2>
+
+        <div class="compare-grid">
+          <div class="compare-card">
+            <div class="compare-head">
+              <h3>Time to Click</h3>
+              <span>Lower is faster</span>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <strong>Glide (Gemini 4 Live)</strong>
+                <span class="val"><strong>0.61 s</strong></span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill black" style="width: 24.3%"></div></div>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <span class="dim">Glide · Spoken Voice End-to-End</span>
+                <span class="val">0.79 s</span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill black" style="width: 31.2%; opacity: 0.72;"></div></div>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <span class="dim">Flash Lite (Turn-based)</span>
+                <span class="val">1.06 s</span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill" style="width: 42%"></div></div>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <span class="dim">Qwen Omni (OpenRouter)</span>
+                <span class="val">2.52 s</span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill" style="width: 100%"></div></div>
+            </div>
+          </div>
+
+          <div class="compare-card">
+            <div class="compare-head">
+              <h3>Tokens per 720p Frame</h3>
+              <span>Lower costs less</span>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <strong>Glide (Gemini 4 Live)</strong>
+                <span class="val"><strong>264 tok</strong></span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill black" style="width: 23.3%"></div></div>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <span class="dim">Qwen Omni</span>
+                <span class="val">960 tok</span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill" style="width: 84.8%"></div></div>
+            </div>
+
+            <div class="vbar">
+              <div class="vbar-top">
+                <span class="dim">Flash Lite (HTTP)</span>
+                <span class="val">1,132 tok</span>
+              </div>
+              <div class="vbar-track"><div class="vbar-fill" style="width: 100%"></div></div>
+            </div>
+
+            <div class="vbar" style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <div class="vbar-top">
+                <span class="dim">3-Step Spoken Chain Total</span>
+                <span class="val"><strong>1,295 tok · 2.99 s</strong></span>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <div class="quickstart-grid">
-          <div class="terminal">
-            <div class="term-head">
-              <span>PowerShell · Windows x64</span>
-              <button class="btn btn-ghost btn-sm" id="btnCopyCli" type="button" style="padding:4px 10px;font-size:11.5px;">Copy</button>
+    <!-- 3 Visual Feature Tiles -->
+    <section class="features">
+      <div class="container">
+        <div class="feat-grid">
+          <div class="feat-card">
+            <div class="feat-visual" aria-hidden="true">
+              <svg width="160" height="56" viewBox="0 0 160 56" fill="none">
+                <line x1="16" y1="28" x2="144" y2="28" stroke="#d4d4d4" stroke-width="1.5"/>
+                <rect x="36" y="18" width="4" height="20" rx="2" fill="#0a0a0a"/>
+                <rect x="46" y="10" width="4" height="36" rx="2" fill="#0a0a0a"/>
+                <rect x="56" y="6" width="4" height="44" rx="2" fill="#0a0a0a"/>
+                <rect x="66" y="14" width="4" height="28" rx="2" fill="#0a0a0a"/>
+                <rect x="76" y="19" width="4" height="18" rx="2" fill="#0a0a0a"/>
+                <line x1="88" y1="6" x2="88" y2="50" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="116" cy="28" r="7" fill="#0a0a0a"/>
+                <path d="M113 28L115.2 30.2L119.5 25.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
-            <pre class="term-body" id="cliSnippet"><span class="cm"># 1. Clone and run all 41 offline unit &amp; loopback tests</span>
-<span class="cmd">git clone</span> https://github.com/Sero01/glide.git
-<span class="cmd">cd</span> glide\glide-rs
-<span class="cmd">cargo test</span>
-
-<span class="cm"># 2. Build release binary &amp; check DXGI, WASAPI, Silero VAD, and HUD</span>
-<span class="cmd">cargo build</span> --release
-.\target\release\glide-rs.exe <span class="cmd">doctor</span>
-
-<span class="cm"># 3. Export your Gemini key and start the live voice-to-click harness</span>
-$env:GEMINI_API_KEY = <span class="str">"your-gemini-api-key"</span>
-.\target\release\glide-rs.exe</pre>
+            <div>
+              <h3>Acts the moment you stop talking</h3>
+              <p>Local voice detection cuts out awkward silence pauses and keeps screen frames fresh while you speak.</p>
+            </div>
           </div>
 
-          <div class="cmd-list">
-            <div class="cmd-item">
-              <code>glide-rs run --dry-run</code>
-              <span>Full DXGI + UIA + Silero VAD + WebSocket + Risk Gate loop without injecting clicks.</span>
+          <div class="feat-card">
+            <div class="feat-visual" aria-hidden="true">
+              <svg width="160" height="56" viewBox="0 0 160 56" fill="none">
+                <rect x="34" y="12" width="92" height="32" rx="7" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.8"/>
+                <line x1="56" y1="28" x2="104" y2="28" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="80" cy="28" r="14" stroke="#0a0a0a" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <circle cx="80" cy="28" r="3.5" fill="#0a0a0a"/>
+              </svg>
             </div>
-            <div class="cmd-item">
-              <code>glide-rs run --wav ..\prototype\instruction.wav --max-turns 1</code>
-              <span>Deterministic spoken-audio replay using the bundled 16 kHz test clip.</span>
-            </div>
-            <div class="cmd-item">
-              <code>glide-rs bench --frames 30 --format png</code>
-              <span>Measure your machine's DXGI capture, SIMD resize, and PNG/JPEG latency.</span>
-            </div>
-            <div class="cmd-item">
-              <code>glide-rs hud --seconds 2 --demo-risk</code>
-              <span>Preview the capture-excluded Direct2D status pill and 2 s risk countdown.</span>
+            <div>
+              <h3>Snaps onto real buttons</h3>
+              <p>Locks onto native Windows controls so small toolbar buttons never get missed.</p>
             </div>
           </div>
+
+          <div class="feat-card">
+            <div class="feat-visual" aria-hidden="true">
+              <svg width="160" height="56" viewBox="0 0 160 56" fill="none">
+                <rect x="42" y="12" width="44" height="32" rx="7" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.8"/>
+                <text x="64" y="32" text-anchor="middle" fill="#0a0a0a" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">ESC</text>
+                <path d="M106 16L119 21V29C119 36.2 113.5 41.2 106 43C98.5 41.2 93 36.2 93 29V21L106 16Z" fill="#0a0a0a"/>
+                <path d="M102 29L105 32L111 26" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>You stay in control</h3>
+              <p>Risky clicks pause for two seconds. Move your mouse, speak, or tap Esc to cancel instantly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Download CTA -->
+    <section class="dl-banner">
+      <div class="container">
+        <h2>Try Glide on Windows.</h2>
+        <p>Single native executable. Free and open source.</p>
+        <div class="cta-row" style="margin-bottom: 0;">
+          <a class="big-btn big-btn-dark" href="https://github.com/Sero01/glide/releases/latest/download/glide-rs.exe">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.5L10.6 4.4V11.6H3V5.5ZM11.6 4.25L21 3V11.6H11.6V4.25ZM3 12.6H10.6V19.65L3 18.6V12.6ZM11.6 12.6H21V21L11.6 19.8V12.6Z"/>
+            </svg>
+            <span class="big-btn-text">
+              <strong>Download for Windows</strong>
+              <span>glide-rs.exe · Windows 10 / 11 x64</span>
+            </span>
+          </a>
+          <a class="big-btn big-btn-light" href="https://github.com/Sero01/glide" target="_blank" rel="noopener">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+            <span class="big-btn-text">
+              <strong>GitHub Source</strong>
+              <span>Sero01/glide · View Code</span>
+            </span>
+          </a>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container footer-inner">
-      <div>
-        <strong style="color:var(--ink); font-family:var(--font-display);">Glide</strong>
-        <span style="margin-left:10px;">Action-first realtime Windows computer-use harness in Rust.</span>
-      </div>
-      <div class="footer-links">
+    <div class="container foot-inner">
+      <strong style="color:var(--ink);">Glide</strong>
+      <div class="foot-links">
         <a href="https://github.com/Sero01/glide" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/Sero01/glide/blob/main/README.md" target="_blank" rel="noopener">README</a>
-        <a href="https://github.com/Sero01/glide/blob/main/BENCHMARK_RESULTS.md" target="_blank" rel="noopener">Benchmark Audit</a>
-        <a href="https://github.com/Sero01/glide/blob/main/ARCHITECTURE_WINDOWS.md" target="_blank" rel="noopener">Architecture Spec</a>
+        <a href="https://github.com/Sero01/glide/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Sero01/glide/blob/main/BENCHMARK_RESULTS.md" target="_blank" rel="noopener">Benchmarks</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // ---------- 1. Interactive 3-Step Closed-Loop Replay ----------
-    const hudPill = document.getElementById('hudPill');
-    const hudText = document.getElementById('hudText');
-    const voiceWave = document.getElementById('voiceWave');
-    const voiceTranscript = document.getElementById('voiceTranscript');
-    const winStatus = document.getElementById('winStatus');
-    const btnExportCsv = document.getElementById('btnExportCsv');
-    const btnSaveChanges = document.getElementById('btnSaveChanges');
-    const rawDot = document.getElementById('rawDot');
-    const snapRing = document.getElementById('snapRing');
-    const simStage = document.getElementById('simStage');
-    const telLatency = document.getElementById('telLatency');
-    const telError = document.getElementById('telError');
-    const telMode = document.getElementById('telMode');
-    const telImgTok = document.getElementById('telImgTok');
+    const stage = document.getElementById('stage');
+    const hudWave = document.getElementById('hudWave');
+    const hudLabel = document.getElementById('hudLabel');
+    const hudClock = document.getElementById('hudClock');
+    const cursor = document.getElementById('demoCursor');
+    const ripple = document.getElementById('clickRipple');
+    const btnExport = document.getElementById('btnExport');
+    const btnSave = document.getElementById('btnSave');
+    const appStatus = document.getElementById('appStatus');
+    const stepCounter = document.getElementById('stepCounter');
+    const spokenQuote = document.getElementById('spokenQuote');
+    const holdCard = document.getElementById('holdCard');
+    const holdSecs = document.getElementById('holdSecs');
+    const holdFill = document.getElementById('holdFill');
 
-    let simRunId = 0;
+    let runSeq = 0;
+    let holdTimer = null;
 
-    function sleep(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function hideHold() {
+      if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+      holdCard.classList.remove('visible');
     }
 
-    function setHud(phase, text) {
-      hudPill.setAttribute('data-phase', phase);
-      hudText.textContent = text;
+    function resetStage() {
+      document.querySelectorAll('.app-btn').forEach((el) => el.classList.remove('targeting', 'done'));
+      btnExport.classList.add('locked');
+      btnSave.classList.add('locked');
+      cursor.classList.remove('show', 'clicking');
+      hudWave.classList.remove('active');
+      appStatus.textContent = 'Ready — Run diagnostics to unlock export';
+      stepCounter.textContent = '0 / 3';
+      hudClock.textContent = '0.00 s';
+      hudLabel.textContent = 'Listening';
     }
 
-    function buttonCenterInStage(label) {
+    function centerOf(label) {
       const btn = document.querySelector(`[data-btn="${label}"]`);
-      const stageRect = simStage.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-      return {
-        btn,
-        x: btnRect.left - stageRect.left + btnRect.width / 2,
-        y: btnRect.top - stageRect.top + btnRect.height / 2,
-      };
+      const s = stage.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      return { btn, x: b.left - s.left + b.width / 2, y: b.top - s.top + b.height / 2 };
     }
 
-    function resetDemoWindow() {
-      document.querySelectorAll('.win-btn').forEach(b => {
-        b.classList.remove('target-highlight', 'clicked-ok');
-      });
-      btnExportCsv.classList.add('hidden-slot');
-      btnSaveChanges.classList.add('hidden-slot');
-      rawDot.classList.remove('show');
-      snapRing.classList.remove('show');
-      voiceWave.classList.remove('active');
-      winStatus.textContent = 'Status: Idle — Run diagnostics to unlock export';
-      setHud('idle', 'Glide · Idle');
+    async function clickStep(id, label, clockStr, countStr, statusStr, unlockEl, thinkMs) {
+      if (id !== runSeq) return false;
+      hudLabel.textContent = `Clicking ${label}`;
+      await wait(thinkMs);
+      if (id !== runSeq) return false;
+
+      const pt = centerOf(label);
+      cursor.style.left = `${pt.x}px`;
+      cursor.style.top = `${pt.y}px`;
+      cursor.classList.add('show');
+      pt.btn.classList.add('targeting');
+
+      await wait(440);
+      if (id !== runSeq) return false;
+
+      cursor.classList.add('clicking');
+      ripple.style.left = `${pt.x}px`;
+      ripple.style.top = `${pt.y}px`;
+      ripple.classList.remove('pop');
+      void ripple.offsetWidth;
+      ripple.classList.add('pop');
+
+      await wait(140);
+      if (id !== runSeq) return false;
+
+      cursor.classList.remove('clicking');
+      pt.btn.classList.remove('targeting');
+      pt.btn.classList.add('done');
+      hudClock.textContent = clockStr;
+      stepCounter.textContent = countStr;
+      appStatus.textContent = statusStr;
+      if (unlockEl) unlockEl.classList.remove('locked');
+      await wait(360);
+      return id === runSeq;
     }
 
-    async function executeVisualStep(runId, opts) {
-      if (runId !== simRunId) return false;
-      setHud('thinking', `Glide · Thinking (${opts.stepLabel})`);
-      telLatency.textContent = opts.latencyText;
-      telMode.textContent = opts.mode;
-      telImgTok.textContent = opts.imgTok;
+    async function playDemo() {
+      hideHold();
+      const id = ++runSeq;
+      resetStage();
 
-      await sleep(opts.waitMs);
-      if (runId !== simRunId) return false;
+      spokenQuote.innerHTML = '<strong>“Run diagnostics, export CSV, and save changes.”</strong>';
+      hudLabel.textContent = 'Listening';
+      hudWave.classList.add('active');
+      cursor.style.left = '50%';
+      cursor.style.top = '72%';
 
-      const pos = buttonCenterInStage(opts.target);
-      rawDot.style.left = `${pos.x + opts.rawOffsetX}px`;
-      rawDot.style.top = `${pos.y + opts.rawOffsetY}px`;
-      rawDot.classList.add('show');
+      await wait(1100);
+      if (id !== runSeq) return;
+      hudWave.classList.remove('active');
 
-      snapRing.style.left = `${pos.x + opts.rawOffsetX}px`;
-      snapRing.style.top = `${pos.y + opts.rawOffsetY}px`;
-      snapRing.classList.add('show');
+      if (!await clickStep(id, 'Run Diagnostics', '0.78 s', '1 / 3', 'Diagnostics passed — Export CSV unlocked', btnExport, 360)) return;
+      if (!await clickStep(id, 'Export CSV', '1.91 s', '2 / 3', 'CSV staged — Save Changes unlocked', btnSave, 440)) return;
+      if (!await clickStep(id, 'Save Changes', '2.99 s', '3 / 3', 'All 3 steps committed', null, 340)) return;
 
-      setHud('acting', `Glide · Snap → ${opts.target}`);
-      telError.textContent = `${opts.rawErr} → 0.00 px`;
-
-      await sleep(160);
-      if (runId !== simRunId) return false;
-
-      snapRing.style.left = `${pos.x}px`;
-      snapRing.style.top = `${pos.y}px`;
-      pos.btn.classList.add('target-highlight');
-
-      await sleep(320);
-      if (runId !== simRunId) return false;
-
-      pos.btn.classList.remove('target-highlight');
-      pos.btn.classList.add('clicked-ok');
-      winStatus.textContent = opts.statusAfter;
-      if (opts.unlockEl) opts.unlockEl.classList.remove('hidden-slot');
-
-      await sleep(420);
-      if (runId !== simRunId) return false;
-      rawDot.classList.remove('show');
-      snapRing.classList.remove('show');
-      return true;
+      hudLabel.textContent = 'Done';
     }
 
-    async function replayThreeStepChain() {
-      hideRiskCard();
-      const runId = ++simRunId;
-      resetDemoWindow();
+    function playSafetyDemo() {
+      runSeq++;
+      hideHold();
+      hudWave.classList.remove('active');
+      hudLabel.textContent = 'Hold · 2.0 s';
+      hudClock.textContent = 'Paused';
+      holdCard.classList.add('visible');
 
-      // Speech start + forced fresh DXGI frame
-      setHud('listening', 'Glide · Listening (Silero VAD)');
-      voiceWave.classList.add('active');
-      voiceTranscript.textContent = '"First click Run Diagnostics, then click Export CSV, and finally click Save Changes."';
-      telLatency.textContent = 'streaming...';
-      telError.textContent = '0.00 px';
-      telMode.textContent = 'activityStart';
-      telImgTok.textContent = '264 (Frame 0)';
+      const total = 2000;
+      const t0 = performance.now();
+      holdFill.style.width = '100%';
+      holdSecs.textContent = '2.0 s';
 
-      await sleep(1450);
-      if (runId !== simRunId) return;
-      voiceWave.classList.remove('active');
-      telMode.textContent = 'activityEnd (-186ms)';
-
-      // Step 1
-      const ok1 = await executeVisualStep(runId, {
-        stepLabel: 'Step 1/3',
-        target: 'Run Diagnostics',
-        latencyText: '778.4 ms',
-        rawErr: '2.36 px',
-        mode: 'local_magnetic',
-        imgTok: '264',
-        rawOffsetX: 5,
-        rawOffsetY: -3,
-        waitMs: 560,
-        statusAfter: 'Status: Diagnostics Passed — Export CSV unlocked',
-        unlockEl: btnExportCsv,
-      });
-      if (!ok1) return;
-
-      // Step 2 (drifted raw prediction recovered by global_uia_label)
-      const ok2 = await executeVisualStep(runId, {
-        stepLabel: 'Step 2/3',
-        target: 'Export CSV',
-        latencyText: '1,128.3 ms',
-        rawErr: '349.7 px',
-        mode: 'global_uia_label',
-        imgTok: '396 (inline PNG)',
-        rawOffsetX: -72,
-        rawOffsetY: 64,
-        waitMs: 720,
-        statusAfter: 'Status: CSV Staged — Click Save Changes to commit',
-        unlockEl: btnSaveChanges,
-      });
-      if (!ok2) return;
-
-      // Step 3
-      const ok3 = await executeVisualStep(runId, {
-        stepLabel: 'Step 3/3',
-        target: 'Save Changes',
-        latencyText: '620.0 ms',
-        rawErr: '8.84 px',
-        mode: 'local_magnetic',
-        imgTok: '462 (final)',
-        rawOffsetX: -10,
-        rawOffsetY: 4,
-        waitMs: 480,
-        statusAfter: 'Status: All 3 steps committed (2,989.9 ms total)',
-        unlockEl: null,
-      });
-      if (!ok3) return;
-
-      setHud('acting', 'Glide · 3/3 Committed · 2,989.9 ms');
-      telLatency.textContent = '2,989.9 ms total';
-      telError.textContent = '0.00 px (3/3)';
-      voiceTranscript.textContent = 'Done: 1,295 prompt tokens (462 IMG · 151 AUD · 443 TXT), 0 B spoken audio emitted.';
-    }
-
-    document.getElementById('btnReplayChain').addEventListener('click', replayThreeStepChain);
-
-    // ---------- 2. Interactive 2s Cancelable Risk Gate Demo ----------
-    const riskCard = document.getElementById('riskCard');
-    const riskTimer = document.getElementById('riskTimer');
-    const riskFill = document.getElementById('riskFill');
-    let riskInterval = null;
-
-    function hideRiskCard() {
-      if (riskInterval) {
-        clearInterval(riskInterval);
-        riskInterval = null;
-      }
-      riskCard.classList.remove('visible');
-    }
-
-    function runRiskDemo() {
-      simRunId++; // cancel any running replay
-      hideRiskCard();
-      setHud('risk', 'Glide · Risk Countdown (2.0s)');
-      voiceWave.classList.remove('active');
-      voiceTranscript.textContent = 'Local Risk Gate intercepted "Delete Workspace" in 0 ms — polling kill switch every 40 ms.';
-      riskCard.classList.add('visible');
-
-      const totalMs = 2000;
-      const started = performance.now();
-      riskFill.style.width = '100%';
-      riskTimer.textContent = '2.0s';
-
-      riskInterval = setInterval(() => {
-        const elapsed = performance.now() - started;
-        const rem = Math.max(0, totalMs - elapsed);
-        riskTimer.textContent = `${(rem / 1000).toFixed(1)}s`;
-        riskFill.style.width = `${(rem / totalMs) * 100}%`;
+      holdTimer = setInterval(() => {
+        const rem = Math.max(0, total - (performance.now() - t0));
+        holdSecs.textContent = `${(rem / 1000).toFixed(1)} s`;
+        holdFill.style.width = `${(rem / total) * 100}%`;
         if (rem <= 0) {
-          hideRiskCard();
-          setHud('idle', 'Glide · Demo Countdown Elapsed');
-          voiceTranscript.textContent = 'Countdown elapsed without cancel (click "Test Risk Gate" again to abort via button or Esc).';
+          hideHold();
+          hudLabel.textContent = 'Ready';
         }
       }, 40);
     }
 
-    document.getElementById('btnRiskDemo').addEventListener('click', runRiskDemo);
-    document.getElementById('btnAbortRisk').addEventListener('click', () => {
-      hideRiskCard();
-      setHud('idle', 'Glide · Aborted by User (<5 ms)');
-      voiceTranscript.textContent = 'Action canceled immediately before SendInput fired.';
+    document.getElementById('btnReplay').addEventListener('click', playDemo);
+    document.getElementById('btnSafetyDemo').addEventListener('click', playSafetyDemo);
+    document.getElementById('btnCancelHold').addEventListener('click', () => {
+      hideHold();
+      hudLabel.textContent = 'Canceled';
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && riskCard.classList.contains('visible')) {
-        hideRiskCard();
-        setHud('idle', 'Glide · Aborted via Esc (<5 ms)');
-        voiceTranscript.textContent = 'Risk Gate canceled via Esc key before SendInput fired.';
+      if (e.key === 'Escape' && holdCard.classList.contains('visible')) {
+        hideHold();
+        hudLabel.textContent = 'Canceled';
       }
     });
 
-    // ---------- 3. Pipeline Stage Switcher ----------
-    const pipelineStages = [
-      {
-        title: 'DXGI Desktop Duplication & Static Cache',
-        desc: 'Acquires monitor frames directly from the GPU via IDXGIOutputDuplication, tracks dirty/move rectangles to skip idle frames (cutting 60–80% of video volume), downscales 1920×1080 → 1280×720 with SIMD fast_image_resize, and reuses encoded bytes in O(1) when the screen has not changed.',
-        chips: ['src/capture.rs', 'IDXGIOutputDuplication', 'DXGI_ERROR_ACCESS_LOST recovery', 'encode_or_cached'],
-        spec: [
-          ['initial_dxgi_ms:', '5.16 – 5.68 ms', 'v'],
-          ['resize_plus_png:', '8.11 ms', 'v'],
-          ['total_pipeline:', '13.27 ms (10.1× vs Python)', 'c'],
-          ['jpeg_420_option:', '67.9 KB @ 13.93 ms', 'v'],
-        ],
-      },
-      {
-        title: 'WASAPI Lock-Free Mic + Silero VAD v5 ONNX',
-        desc: 'Captures 16 kHz mono PCM via cpal into a lock-free SPSC ring buffer with a 256 ms (4,096-sample) pre-roll so initial syllables are never clipped. Local Silero VAD v5 (ort) emits activityStart/activityEnd markers with 0.50/0.35 hysteresis and triggers voice barge-in if you interrupt mid-action.',
-        chips: ['src/audio.rs', 'silero_vad.onnx (2.2 MB)', '40 ms PCM chunks', 'Voice barge-in'],
-        spec: [
-          ['vad_frame_cost:', '< 1.0 ms (ONNX)', 'v'],
-          ['preroll_buffer:', '256 ms (4,096 samples)', 'v'],
-          ['vs_server_vad:', '-186.3 ms faster per turn', 'c'],
-          ['audio_token_rate:', '~24 AUDIO tok/sec', 'v'],
-        ],
-      },
-      {
-        title: 'Full-Duplex Gemini Live Transport + Warm Handover',
-        desc: 'Streams clean 1280×720 frames and gated 16 kHz audio over BidiGenerateContent with contextWindowCompression.slidingWindow enabled. WarmHandoverTransport pre-warms a replacement socket while idle every 600 s so long sessions rotate with zero connect/setup dead air.',
-        chips: ['src/transport.rs', 'models/gemini-4-live', 'WarmHandoverTransport', 'Silent Act Mode'],
-        spec: [
-          ['network_tcp_rtt:', '19.7 ms (77.1 ms TLS)', 'v'],
-          ['warm_ttft_click:', '613.2 – 618.7 ms', 'c'],
-          ['tokens_per_720p:', '264 IMAGE tokens', 'v'],
-          ['fallback_models:', 'gemini-3.5-flash-lite / OpenRouter', 'v'],
-        ],
-      },
-      {
-        title: 'Async COM STA UIA Index & 3-Layer Grounding',
-        desc: 'A dedicated COM STA worker publishes immutable foreground control trees via ArcSwap so slow Electron scans (~942 ms) stay off the click path. Clicks resolve with ±48 px Guarded Semantic Magnetic Snap (>= 0.55 similarity), >= 0.85 global foreground label fallback, or optional 320×320 micro-grid crop-zoom.',
-        chips: ['src/uia.rs', 'ArcSwap<UiaSnapshot>', 'DPI_AWARENESS_V2', '320×320 Crop-Zoom'],
-        spec: [
-          ['click_lookup_guard:', '<= 15 ms hard cap', 'v'],
-          ['snap_radius_gate:', '±48 px, sim >= 0.55', 'v'],
-          ['global_fallback:', 'sim >= 0.85 (0.00 px hit)', 'c'],
-          ['non_uia_fallback:', '320×320 10×10 micro-grid', 'v'],
-        ],
-      },
-      {
-        title: 'Win32 SendInput + Visual Settle + Atomic toolResponse',
-        desc: 'Executes clicks, hybrid KEYEVENTF_UNICODE (<= 15 chars) / clipboard paste (> 15 chars), and key chords with UIPI elevation detection. Waits for DXGI dirty-rect/UIA quiescence (50–260 ms), then returns the fresh screenshot inline inside functionResponses[].parts with foreground window and focus metadata.',
-        chips: ['src/executor.rs', 'SendInput + UIPI check', 'settle_post_action', 'no_effect self-heal'],
-        spec: [
-          ['gui_click_confirm:', '1.3 – 19.5 ms', 'v'],
-          ['visual_settle_gate:', '50 ms min / 260 ms cap', 'v'],
-          ['feedback_payload:', 'inline PNG + UIA JSON', 'c'],
-          ['3_step_chain_total:', '2,989.9 ms (3/3 exact)', 'c'],
-        ],
-      },
-    ];
-
-    const pipeHeading = document.getElementById('pipeHeading');
-    const pipeDesc = document.getElementById('pipeDesc');
-    const pipeChips = document.getElementById('pipeChips');
-    const pipeSpec = document.getElementById('pipeSpec');
-
-    document.querySelectorAll('.pipe-step').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.pipe-step').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const st = pipelineStages[Number(btn.dataset.stage)];
-        pipeHeading.textContent = st.title;
-        pipeDesc.textContent = st.desc;
-        pipeChips.innerHTML = st.chips.map(c => `<span class="chip">${c}</span>`).join('');
-        pipeSpec.innerHTML = st.spec.map(([k, v, cls]) => `<div><span class="k">${k}</span> <span class="${cls}">${v}</span></div>`).join('');
-      });
-    });
-
-    // ---------- 4. Benchmark Tabs ----------
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.bench-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`panel-${btn.dataset.bench}`).classList.add('active');
-      });
-    });
-
-    // ---------- 5. Cost & Idle-Skip Interactive Estimator ----------
-    const skipSlider = document.getElementById('skipSlider');
-    const skipVal = document.getElementById('skipVal');
-    const estVidTok = document.getElementById('estVidTok');
-    const estCostHr = document.getElementById('estCostHr');
-
-    function updateCostEstimate() {
-      const skipPct = Number(skipSlider.value);
-      skipVal.textContent = `${skipPct}%`;
-      const activeFramesPerMin = 60 * (1 - skipPct / 100);
-      const vidTokPerMin = Math.round(activeFramesPerMin * 264);
-      // gemini-4-live rates from BENCHMARK_RESULTS.md:
-      // Video $1.00/1M, Audio $3.00/1M (~720 tok/min for 30s speech), Text out $4.50/1M (~900 tok/min)
-      const vidCostMin = (vidTokPerMin / 1_000_000) * 1.0;
-      const audCostMin = (720 / 1_000_000) * 3.0;
-      const outCostMin = (900 / 1_000_000) * 4.5;
-      const totalHr = (vidCostMin + audCostMin + outCostMin) * 60;
-      estVidTok.textContent = `${vidTokPerMin.toLocaleString()} tok`;
-      estCostHr.textContent = `$${totalHr.toFixed(2)} / hr`;
-    }
-    skipSlider.addEventListener('input', updateCostEstimate);
-    updateCostEstimate();
-
-    // ---------- 6. Copy Quickstart Snippet ----------
-    const btnCopyCli = document.getElementById('btnCopyCli');
-    btnCopyCli.addEventListener('click', async () => {
-      const text = document.getElementById('cliSnippet').innerText;
-      try {
-        await navigator.clipboard.writeText(text);
-        btnCopyCli.textContent = 'Copied';
-        setTimeout(() => { btnCopyCli.textContent = 'Copy'; }, 1600);
-      } catch {
-        btnCopyCli.textContent = 'Select & Copy';
-      }
-    });
+    // Auto-play on initial load so the site shows immediately
+    window.addEventListener('load', () => setTimeout(playDemo, 450));
   </script>
 </body>
 </html>
