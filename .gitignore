@@ -1,0 +1,21 @@
+# Credentials & secrets
+creds/
+.env
+.env.*
+*api-key*
+*.pem
+*.key
+
+# Local Rust toolchain & build artifacts (contain machine-specific paths or large binaries)
+**/target/
+**/.cargo/config.toml
+*.pdb
+
+# Python caches
+**/__pycache__/
+*.pyc
+.venv/
+
+# Local desktop screenshots captured during prototype runs
+prototype/captured_desktop.png
+prototype/chained_frame_*.png
